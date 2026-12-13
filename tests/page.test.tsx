@@ -1,7 +1,13 @@
-import { render, screen, within } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { render, screen } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
 
+import { TaskBoard } from "@/app/_components/task-board";
 import HomePage from "@/app/page";
+
+// The real loader is an async Server Component that calls the Task API; the page shell is what is tested here.
+vi.mock("@/app/_components/task-board-loader", () => ({
+  TaskBoardLoader: () => <TaskBoard initial={{ status: "ok", tasks: [] }} />,
+}));
 
 describe("HomePage", () => {
   it("owns the main landmark the skip link targets", () => {
@@ -9,35 +15,19 @@ describe("HomePage", () => {
     expect(screen.getByRole("main")).toHaveAttribute("id", "main-content");
   });
 
-  it("renders the project heading", () => {
-    render(<HomePage />);
-    expect(screen.getByRole("heading", { level: 1, name: "taskboard43-web" })).toBeInTheDocument();
-  });
-
-  it("offers the two primary actions", () => {
-    render(<HomePage />);
-    expect(screen.getByRole("link", { name: "Get started" })).toHaveAttribute("href", "#get-started");
-    expect(screen.getByRole("link", { name: "Check health" })).toHaveAttribute("href", "/api/health");
-  });
-
-  it("lists what is included as accessible cards", () => {
-    render(<HomePage />);
-    const features = screen.getByRole("region", { name: "What's included" });
-    const items = within(features).getAllByRole("listitem");
-    expect(items.length).toBeGreaterThanOrEqual(5);
-    expect(within(features).getByRole("heading", { level: 3, name: "Health and readiness" })).toBeInTheDocument();
-    expect(within(features).getByRole("heading", { level: 3, name: "Metrics and tracing" })).toBeInTheDocument();
-  });
-
-  it("explains how to get started in order", () => {
-    render(<HomePage />);
-    const steps = within(screen.getByRole("region", { name: "Get started" })).getAllByRole("listitem");
-    expect(steps).toHaveLength(3);
-  });
-
-  it("keeps a single level-1 heading and ordered sections", () => {
+  it("keeps a single level-1 heading named Tasks", () => {
     render(<HomePage />);
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
-    expect(screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toEqual(["What's included", "Get started"]);
+    expect(screen.getByRole("heading", { level: 1, name: "Tasks" })).toBeInTheDocument();
+  });
+
+  it("orders the sections New task, then Your tasks", () => {
+    render(<HomePage />);
+    expect(screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toEqual([
+      "New task",
+      "Your tasks",
+    ]);
+    expect(screen.getByRole("region", { name: "New task" })).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Your tasks" })).toBeInTheDocument();
   });
 });
