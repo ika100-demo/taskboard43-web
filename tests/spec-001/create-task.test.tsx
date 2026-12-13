@@ -222,6 +222,8 @@ describe("spec 001 Task API unavailable", () => {
       await settled(() =>
         expect(formMessage()).toHaveTextContent("Tasks are unavailable right now. Please try again later."),
       );
+      const box = formMessage() as HTMLElement;
+      expect(box.compareDocumentPosition(titleInput()) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
       expect(titleInput().value).toBe("Call Bob");
       expect(dueInput().value).toBe("2027-02-01");
       expect(listTitles()).toHaveLength(1);
@@ -230,17 +232,24 @@ describe("spec 001 Task API unavailable", () => {
   }
 
   it("AC-001.7 bounds every upstream call with a timeout signal and never retries a POST", async () => {
-    const api = stubApi({
-      get: () => ({ status: 200, body: [] }),
-      post: () => ({ status: 503, body: { detail: "Task storage is unavailable" } }),
-    });
-    await renderStartPage();
-    await submitValues("Call Bob", "");
-    await settled(() => expect(formMessage()).not.toBeNull());
+    const timeoutSpy = vi.spyOn(AbortSignal, "timeout");
+    try {
+      const api = stubApi({
+        get: () => ({ status: 200, body: [] }),
+        post: () => ({ status: 503, body: { detail: "Task storage is unavailable" } }),
+      });
+      await renderStartPage();
+      await submitValues("Call Bob", "");
+      await settled(() => expect(formMessage()).not.toBeNull());
 
-    expect(api.gets()[0].signal).toBeInstanceOf(AbortSignal);
-    expect(api.posts()[0].signal).toBeInstanceOf(AbortSignal);
-    expect(api.posts()).toHaveLength(1);
+      expect(api.gets()[0].signal).toBeInstanceOf(AbortSignal);
+      expect(api.posts()[0].signal).toBeInstanceOf(AbortSignal);
+      expect(timeoutSpy).toHaveBeenCalledWith(10000);
+      expect(timeoutSpy.mock.calls.filter(([ms]) => ms === 10000).length).toBeGreaterThanOrEqual(2);
+      expect(api.posts()).toHaveLength(1);
+    } finally {
+      timeoutSpy.mockRestore();
+    }
   });
 
   it("AC-001.7 an unset TASK_API_URL still renders the page with the unavailable message", async () => {
