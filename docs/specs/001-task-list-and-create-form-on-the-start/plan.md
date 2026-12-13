@@ -17,12 +17,14 @@ tasks:
     covers: [AC-001.1, AC-001.2, AC-001.3, AC-001.4, AC-001.6, AC-001.7]
     parallel_safe: true
     depends_on: [t1]
+    done: true
   - id: t4
     title: Task list and task row components
     files: [app/_components/task-list.tsx, tests/task-list.test.tsx]
     covers: [AC-001.1, AC-001.2]
     parallel_safe: true
     depends_on: [t1]
+    done: true
   - id: t3
     title: Create server action, create form and contract adapter
     files: [app/actions.ts, app/_components/create-task-form.tsx, tests/create-task-form.test.tsx, tests/actions.test.ts, tests/contract/adapter.ts]
