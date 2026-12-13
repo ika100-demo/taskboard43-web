@@ -31,6 +31,7 @@ tasks:
     covers: [AC-001.3, AC-001.4, AC-001.5, AC-001.6, AC-001.7]
     parallel_safe: true
     depends_on: [t1, t2]
+    done: true
   - id: t5
     title: Task board, loader and start page with styles, e2e and smoke tests
     files: [app/_components/task-board.tsx, app/_components/task-board-loader.tsx, app/page.tsx, app/globals.css, app/_components/feature-card.tsx, app/_components/icons.tsx, tests/page.test.tsx, tests/task-board.test.tsx, e2e/home.spec.ts, e2e/smoke.spec.ts]
