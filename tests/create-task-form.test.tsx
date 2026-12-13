@@ -79,7 +79,7 @@ describe("CreateTaskForm", () => {
     expect(onCreated).toHaveBeenCalledWith(TASK);
     expect(title().value).toBe("");
     expect(due().value).toBe("");
-    expect(document.activeElement).toBe(title());
+    await waitFor(() => expect(document.activeElement).toBe(title()));
     expect(screen.getByRole("status")).toHaveTextContent('Task "Call Bob" added.');
   });
 
@@ -90,7 +90,7 @@ describe("CreateTaskForm", () => {
     await done();
     expect(document.getElementById("task-due-date-error")?.textContent).toBe("bad date");
     expect(document.getElementById("task-title-error")).toBeNull();
-    expect(document.activeElement).toBe(due());
+    await waitFor(() => expect(document.activeElement).toBe(due()));
     expect(title().value).toBe("A");
     expect(onCreated).not.toHaveBeenCalled();
   });
@@ -101,7 +101,7 @@ describe("CreateTaskForm", () => {
     submit();
     await done();
     expect(document.getElementById("task-title-error")?.textContent).toBe("too short");
-    expect(document.activeElement).toBe(title());
+    await waitFor(() => expect(document.activeElement).toBe(title()));
   });
 
   it("rejected: shows the detail in the box, focuses it, keeps values", async () => {
@@ -112,7 +112,7 @@ describe("CreateTaskForm", () => {
     const box = message();
     expect(box?.textContent).toBe("Task limit of 10000 reached");
     expect(box).toHaveAttribute("role", "alert");
-    expect(document.activeElement).toBe(box);
+    await waitFor(() => expect(document.activeElement).toBe(box));
     expect(title().value).toBe("A");
     expect(onCreated).not.toHaveBeenCalled();
   });
@@ -123,7 +123,7 @@ describe("CreateTaskForm", () => {
     submit();
     await done();
     expect(message()?.textContent).toBe(UNAVAILABLE_MESSAGE);
-    expect(document.activeElement).toBe(message());
+    await waitFor(() => expect(document.activeElement).toBe(message()));
     expect(title().value).toBe("A");
   });
 
