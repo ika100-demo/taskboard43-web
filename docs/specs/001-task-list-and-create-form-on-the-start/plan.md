@@ -10,6 +10,7 @@ tasks:
     covers: [AC-001.5]
     parallel_safe: true
     depends_on: []
+    done: true
   - id: t2
     title: Task API client with timeout and response mapping
     files: [lib/tasks/api.ts, tests/tasks-api.test.ts, docs/env-vars.md]
