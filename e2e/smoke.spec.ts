@@ -22,6 +22,9 @@ test("the task list shows tasks or the empty state, not the unavailable message 
 test("a created task appears at the end of the list and survives a reload @smoke @writes", async ({ page }) => {
   const title = `smoke-${randomUUID()}`;
   await page.goto("/");
+  // The form submits through its client-side handler: wait until the page's scripts have loaded and React has
+  // hydrated, otherwise a click on a cold instance does a native GET submit and creates nothing.
+  await page.waitForLoadState("networkidle");
   await page.getByLabel("Title").fill(title);
   await page.getByRole("button", { name: "Add task" }).click();
 
